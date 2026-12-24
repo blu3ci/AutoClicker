@@ -4,6 +4,8 @@ project(AutoClicker
         DESCRIPTION "A simple autoclicker made by blu3ci"
 )
 
+option(ENABLE_CLANG_TIDY "Run clang-tidy with the compiler" OFF)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -14,9 +16,11 @@ find_package(Qt6 6.5
 
 qt_standard_project_setup()
 
-find_program(CLANG_TIDY_EXE NAMES "clang-tidy")
-if (CLANG_TIDY_EXE)
-    set(CMAKE_CXX_CLANG_TIDY "${CLANG_TIDY_EXE}")
+if (ENABLE_CLANG_TIDY)
+    find_program(CLANG_TIDY_EXE NAMES "clang-tidy")
+    if (CLANG_TIDY_EXE)
+        set(CMAKE_CXX_CLANG_TIDY "${CLANG_TIDY_EXE}")
+    endif ()
 endif ()
 
 add_subdirectory(src)
