@@ -1,8 +1,9 @@
 name: Create Windows Installer
 
 on:
-  release:
-    types: [ published ]
+  push:
+    tags:
+      - 'v*.*.*'
 
 env:
   BUILD_TYPE: Release
