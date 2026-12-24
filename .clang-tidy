@@ -149,3 +149,5 @@ CheckOptions:
   - { key: readability-identifier-naming.FunctionCase, value: camelBack }
   - { key: readability-identifier-naming.VariableCase, value: camelBack }
   - { key: readability-identifier-naming.ClassMemberPrefix, value: m_ }
+
+WarningsAsErrors: '*'
