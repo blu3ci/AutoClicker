@@ -17,4 +17,3 @@ if (CLANG_TIDY_EXE)
 endif ()
 
 add_subdirectory(src)
-

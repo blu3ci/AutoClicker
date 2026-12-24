@@ -23,3 +23,20 @@ qt_generate_deploy_app_script(
 )
 
 install(SCRIPT ${deploy_script})
+
+if (WIN32)
+    find_program(WINDEPLOYQT_EXE windeployqt)
+    if (WINDEPLOYQT_EXE)
+        add_custom_command(
+                TARGET AutoClicker
+                POST_BUILD
+                COMMAND "${WINDEPLOYQT_EXE}"
+                --no-compiler-runtime
+                --no-translations
+                "$<TARGET_FILE:AutoClicker>"
+                COMMENT "Deploying Qt DLLs to build directory..."
+        )
+    else ()
+        message(WARNING "Couldn't find windeployqt, the built exe may not run.")
+    endif ()
+endif ()

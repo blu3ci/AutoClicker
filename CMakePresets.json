@@ -7,24 +7,24 @@
   },
   "configurePresets": [
     {
-      "name": "ninja-multi",
-      "displayName": "Ninja Multi-Config",
-      "generator": "Ninja Multi-Config",
-      "binaryDir": "${sourceDir}/build"
-    }
-  ],
-  "buildPresets": [
-    {
-      "name": "build-debug",
-      "displayName": "Build Debug",
-      "configurePreset": "ninja-multi",
-      "configuration": "Debug"
+      "name": "ninja-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}"
     },
     {
-      "name": "build-release",
-      "displayName": "Build Release",
-      "configurePreset": "ninja-multi",
-      "configuration": "Release"
+      "name": "ninja-dbg",
+      "inherits": "ninja-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "ninja-rel",
+      "inherits": "ninja-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
     }
   ]
 }
