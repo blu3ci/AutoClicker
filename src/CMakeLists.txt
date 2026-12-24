@@ -24,6 +24,9 @@ qt_generate_deploy_app_script(
 
 install(SCRIPT ${deploy_script})
 
+set(CPACK_PACKAGE_VENDOR "blu3ci")
+include(CPack)
+
 if (WIN32)
     find_program(WINDEPLOYQT_EXE windeployqt)
     if (WINDEPLOYQT_EXE)

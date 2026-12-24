@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.19)
-project(AutoClicker LANGUAGES CXX)
+project(AutoClicker
+        LANGUAGES CXX VERSION 1.0.0
+        DESCRIPTION "A simple autoclicker made by blu3ci"
+)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
