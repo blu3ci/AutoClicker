@@ -1,6 +1,9 @@
 qt_add_executable(AutoClicker
         WIN32 MACOSX_BUNDLE
         main.cpp
+        autoclicker.cpp
+        autoclicker.h
+        autoclicker.ui
 )
 
 target_link_libraries(AutoClicker
