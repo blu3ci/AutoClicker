@@ -26,6 +26,8 @@ jobs:
           version: '6.12.1'
           target: 'desktop'
           arch: 'win64_msvc2022_64'
+          aqtsource: git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7
+          cache: true
 
       - name: Install NSIS
         uses: repolevedavaj/install-nsis@v1
