@@ -63,7 +63,7 @@
        <item>
         <layout class="QHBoxLayout" name="hoursGroup">
          <item>
-          <widget class="QLineEdit" name="hours">
+          <widget class="QLineEdit" name="hoursEdit">
            <property name="maximumSize">
             <size>
              <width>65</width>
@@ -90,7 +90,7 @@
        <item>
         <layout class="QHBoxLayout" name="minsGroup">
          <item>
-          <widget class="QLineEdit" name="mins">
+          <widget class="QLineEdit" name="minsEdit">
            <property name="maximumSize">
             <size>
              <width>65</width>
@@ -117,7 +117,7 @@
        <item>
         <layout class="QHBoxLayout" name="secsGroup">
          <item>
-          <widget class="QLineEdit" name="secs">
+          <widget class="QLineEdit" name="secsEdit">
            <property name="maximumSize">
             <size>
              <width>65</width>
@@ -144,7 +144,7 @@
        <item>
         <layout class="QHBoxLayout" name="msGroup">
          <item>
-          <widget class="QLineEdit" name="ms">
+          <widget class="QLineEdit" name="msEdit">
            <property name="maximumSize">
             <size>
              <width>65</width>
