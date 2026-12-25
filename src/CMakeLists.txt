@@ -1,9 +1,14 @@
+if (WIN32)
+    set(APP_RESOURCE "${CMAKE_CURRENT_SOURCE_DIR}/autoclicker.rc")
+endif ()
+
 qt_add_executable(AutoClicker
         WIN32 MACOSX_BUNDLE
         main.cpp
         autoclicker.cpp
         autoclicker.h
         autoclicker.ui
+        ${APP_RESOURCE}
 )
 
 target_link_libraries(AutoClicker
