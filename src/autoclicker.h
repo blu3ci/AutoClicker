@@ -7,6 +7,7 @@
 
 #include <QIntValidator>
 #include <QMainWindow>
+#include <QThread>
 #include <memory>
 
 QT_BEGIN_NAMESPACE
@@ -24,6 +25,10 @@ class AutoClicker : public QMainWindow {
 
   void setIsClicking(bool isClicking);
 
+ signals:
+  void startClickingThread(int intervalMs);
+  void stopClickingThread();
+
  private slots:
   void startClicking();
   void stopClicking();
@@ -32,6 +37,7 @@ class AutoClicker : public QMainWindow {
   static constexpr int s_minClickTime{0};
   static constexpr int s_maxClickTime{999};
   Ui::AutoClicker* m_ui;
+  QThread m_clickerThread;
   std::unique_ptr<QIntValidator> m_clickTimeIntValidator;
   // std::unique_ptr<QIntValidator> m_posIntValidator; TODO
   bool m_isClicking{};

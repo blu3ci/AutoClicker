@@ -8,6 +8,8 @@ qt_add_executable(AutoClicker
         autoclicker.cpp
         autoclicker.h
         autoclicker.ui
+        clickworker.cpp
+        clickworker.h
         ${APP_RESOURCE}
 )
 
