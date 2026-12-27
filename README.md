@@ -31,7 +31,7 @@ The program is written to `build/ninja-rel`.
 
 ## Settings
 
-Settings are stored in `%APPDATA%\blu3ci\AutoClicker.ini` (`AutoClicker-Debug.ini` for debug builds). Delete the file to restore the defaults.
+Settings are stored in the Windows Registry under `HKEY_CURRENT_USER\Software\blu3ci\AutoClicker`
 
 ## Other platforms
 
