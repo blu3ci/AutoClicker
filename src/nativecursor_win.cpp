@@ -7,7 +7,7 @@ namespace NativeCursor {
 QPoint position() {
   POINT point{};
   GetCursorPos(&point);
-  return {point.x, point.y};
+  return {static_cast<int>(point.x), static_cast<int>(point.y)};
 }
 
 void setPosition(const QPoint& point) { SetCursorPos(point.x(), point.y()); }
