@@ -5,10 +5,8 @@
 #ifndef AUTOCLICKER_AUTOCLICKER_H
 #define AUTOCLICKER_AUTOCLICKER_H
 
-#include <QIntValidator>
 #include <QMainWindow>
 #include <QThread>
-#include <memory>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -34,12 +32,9 @@ class AutoClicker : public QMainWindow {
   void stopClicking();
 
  private:
-  static constexpr int s_minClickTime{0};
-  static constexpr int s_maxClickTime{999};
   Ui::AutoClicker* m_ui;
   QThread m_clickerThread;
-  std::unique_ptr<QIntValidator> m_clickTimeIntValidator;
-  // std::unique_ptr<QIntValidator> m_posIntValidator; TODO
+  // TODO: positive int validator
   bool m_isClicking{};
 };
 

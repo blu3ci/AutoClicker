@@ -1,14 +1,26 @@
 #include "autoclicker.h"
 
+#include <QIntValidator>
+#include <QRegularExpressionValidator>
+#include <algorithm>
 #include <iostream>
+#include <limits>
 
 #include "clickworker.h"
 #include "ui_AutoClicker.h"
 
+namespace {
+constexpr qint64 kMsPerSecond{1000};
+constexpr qint64 kMsPerMinute{60 * kMsPerSecond};
+constexpr qint64 kMsPerHour{60 * kMsPerMinute};
+constexpr int kMinClickTime{0};
+constexpr int kMaxMilliseconds{999};
+// Largest hour count that still fits in the int millisecond interval
+constexpr int kMaxHours{static_cast<int>(std::numeric_limits<int>::max() / kMsPerHour)};
+}  // namespace
+
 AutoClicker::AutoClicker(QWidget* parent)
-    : QMainWindow(parent),
-      m_ui(new Ui::AutoClicker),
-      m_clickTimeIntValidator(std::make_unique<QIntValidator>(s_minClickTime, s_maxClickTime)) {
+    : QMainWindow(parent), m_ui(new Ui::AutoClicker) {
   m_ui->setupUi(this);
 
   auto* worker = new ClickWorker;
@@ -19,10 +31,15 @@ AutoClicker::AutoClicker(QWidget* parent)
   connect(worker, &ClickWorker::statusChanged, this, [this](const bool running) -> void { setIsClicking(running); });
   m_clickerThread.start();
 
-  m_ui->hoursEdit->setValidator(m_clickTimeIntValidator.get());
-  m_ui->minsEdit->setValidator(m_clickTimeIntValidator.get());
-  m_ui->secsEdit->setValidator(m_clickTimeIntValidator.get());
-  m_ui->msEdit->setValidator(m_clickTimeIntValidator.get());
+  // Validators are parented to this window, so Qt deletes them
+  auto* hoursValidator = new QIntValidator(kMinClickTime, kMaxHours, this);
+  // QIntValidator would still let 60-99 be typed, so match 0-59 by pattern
+  auto* minsSecsValidator = new QRegularExpressionValidator(QRegularExpression("[0-5]?[0-9]"), this);
+  auto* msValidator = new QIntValidator(kMinClickTime, kMaxMilliseconds, this);
+  m_ui->hoursEdit->setValidator(hoursValidator);
+  m_ui->minsEdit->setValidator(minsSecsValidator);
+  m_ui->secsEdit->setValidator(minsSecsValidator);
+  m_ui->msEdit->setValidator(msValidator);
 
   setIsClicking(false);
   connect(m_ui->startBtn, &QPushButton::clicked, this, &AutoClicker::startClicking);
@@ -42,8 +59,16 @@ void AutoClicker::setIsClicking(const bool isClicking) {
 }
 
 void AutoClicker::startClicking() {
+  // Empty/invalid fields convert to 0
+  const qint64 intervalMs = (m_ui->hoursEdit->text().toLongLong() * kMsPerHour) +
+                            (m_ui->minsEdit->text().toLongLong() * kMsPerMinute) +
+                            (m_ui->secsEdit->text().toLongLong() * kMsPerSecond) + m_ui->msEdit->text().toLongLong();
+  if (intervalMs <= 0) {
+    return;  // nothing to do for a zero interval
+  }
+
   setIsClicking(true);
-  emit startClickingThread(2000);
+  emit startClickingThread(static_cast<int>(std::min<qint64>(intervalMs, std::numeric_limits<int>::max())));
 }
 
 void AutoClicker::stopClicking() {
