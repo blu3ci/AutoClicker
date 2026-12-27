@@ -24,6 +24,17 @@ qt_add_executable(AutoClicker
         ${APP_RESOURCE}
 )
 
+# Application identity, defined here so the code doesn't repeat it
+set(APP_VENDOR "blu3ci")
+
+# C++ only, as windres fails on quoted definitions when its path has spaces.
+# Debug builds get their own name so they don't share settings.
+target_compile_definitions(AutoClicker PRIVATE
+        "$<$<COMPILE_LANGUAGE:CXX>:APP_VENDOR=\"${APP_VENDOR}\">"
+        "$<$<COMPILE_LANGUAGE:CXX>:APP_NAME=\"${PROJECT_NAME}$<$<CONFIG:Debug>:-Debug>\">"
+        "$<$<COMPILE_LANGUAGE:CXX>:APP_VERSION=\"${PROJECT_VERSION}\">"
+)
+
 target_link_libraries(AutoClicker
         PRIVATE
         Qt::Core
@@ -45,7 +56,7 @@ qt_generate_deploy_app_script(
 
 install(SCRIPT ${deploy_script})
 
-set(CPACK_PACKAGE_VENDOR "blu3ci")
+set(CPACK_PACKAGE_VENDOR "${APP_VENDOR}")
 include(CPack)
 
 if (WIN32)
