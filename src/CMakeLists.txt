@@ -58,11 +58,10 @@ qt_generate_deploy_app_script(
 
 install(SCRIPT ${deploy_script})
 
-# Ship the MSVC runtime DLLs next to the exe, so users don't need the Visual C++
-# Redistributable. Does nothing for MinGW. Must come before include(CPack).
 include(InstallRequiredSystemLibraries)
 
 set(CPACK_PACKAGE_VENDOR "${APP_VENDOR}")
+set(CPACK_PACKAGE_EXECUTABLES "AutoClicker" "AutoClicker")
 include(CPack)
 
 if (WIN32)
