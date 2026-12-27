@@ -2,14 +2,17 @@
 
 #include <QIntValidator>
 #include <QRegularExpressionValidator>
+#include <QStatusBar>
 #include <algorithm>
 #include <iostream>
 #include <limits>
 
 #include "clickworker.h"
+#include "globalhotkey.h"
 #include "ui_AutoClicker.h"
 
 namespace {
+constexpr Qt::Key kToggleKey{Qt::Key_F6};
 constexpr qint64 kMsPerSecond{1000};
 constexpr qint64 kMsPerMinute{60 * kMsPerSecond};
 constexpr qint64 kMsPerHour{60 * kMsPerMinute};
@@ -44,6 +47,7 @@ AutoClicker::AutoClicker(QWidget* parent)
   setIsClicking(false);
   connect(m_ui->startBtn, &QPushButton::clicked, this, &AutoClicker::startClicking);
   connect(m_ui->stopBtn, &QPushButton::clicked, this, &AutoClicker::stopClicking);
+  setUpHotkey();
 }
 
 AutoClicker::~AutoClicker() {
@@ -74,4 +78,20 @@ void AutoClicker::startClicking() {
 void AutoClicker::stopClicking() {
   setIsClicking(false);
   emit stopClickingThread();
+}
+
+void AutoClicker::toggleClicking() {
+  if (m_isClicking) {
+    stopClicking();
+  } else {
+    startClicking();
+  }
+}
+
+void AutoClicker::setUpHotkey() {
+  auto* hotkey = GlobalHotkey::create(this);
+  connect(hotkey, &GlobalHotkey::activated, this, &AutoClicker::toggleClicking);
+  if (!hotkey->registerKey(kToggleKey)) {
+    statusBar()->showMessage(tr("Couldn't register the %1 hotkey").arg(QKeySequence(kToggleKey).toString()));
+  }
 }

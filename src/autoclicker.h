@@ -14,6 +14,8 @@ class AutoClicker;
 }
 QT_END_NAMESPACE
 
+class GlobalHotkey;
+
 class AutoClicker : public QMainWindow {
   Q_OBJECT
 
@@ -30,8 +32,11 @@ class AutoClicker : public QMainWindow {
  private slots:
   void startClicking();
   void stopClicking();
+  void toggleClicking();
 
  private:
+  void setUpHotkey();
+
   Ui::AutoClicker* m_ui;
   QThread m_clickerThread;
   // TODO: positive int validator

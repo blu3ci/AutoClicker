@@ -1,5 +1,8 @@
 if (WIN32)
     set(APP_RESOURCE "${CMAKE_CURRENT_SOURCE_DIR}/autoclicker.rc")
+    set(HOTKEY_BACKEND globalhotkey_win.cpp)
+else ()
+    set(HOTKEY_BACKEND globalhotkey_unsupported.cpp)
 endif ()
 
 qt_add_executable(AutoClicker
@@ -10,6 +13,8 @@ qt_add_executable(AutoClicker
         autoclicker.ui
         clickworker.cpp
         clickworker.h
+        globalhotkey.h
+        ${HOTKEY_BACKEND}
         ${APP_RESOURCE}
 )
 
