@@ -1,5 +1,7 @@
 #include "clickworker.h"
 
+#include "nativecursor.h"
+
 #include <QtSystemDetection>
 
 #ifdef Q_OS_WIN
@@ -28,6 +30,10 @@ void ClickWorker::stopClicking() {
 }
 
 void ClickWorker::performClick() {
+  if (m_settings.position) {
+    NativeCursor::setPosition(*m_settings.position);
+  }
+
 #ifdef Q_OS_WIN
   const bool isLeft = m_settings.button == MouseButton::Left;
 

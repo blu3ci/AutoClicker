@@ -9,6 +9,7 @@
 
 #include "clickworker.h"
 #include "globalhotkey.h"
+#include "locationpicker.h"
 #include "ui_AutoClicker.h"
 
 namespace {
@@ -18,6 +19,7 @@ constexpr qint64 kMsPerMinute{60 * kMsPerSecond};
 constexpr qint64 kMsPerHour{60 * kMsPerMinute};
 constexpr int kMinClickTime{0};
 constexpr int kMaxMilliseconds{999};
+constexpr int kStatusMessageMs{5000};
 // Largest hour count that still fits in the int millisecond interval
 constexpr int kMaxHours{static_cast<int>(std::numeric_limits<int>::max() / kMsPerHour)};
 }  // namespace
@@ -52,6 +54,7 @@ AutoClicker::AutoClicker(QWidget* parent)
   connect(m_ui->startBtn, &QPushButton::clicked, this, &AutoClicker::startClicking);
   connect(m_ui->stopBtn, &QPushButton::clicked, this, &AutoClicker::stopClicking);
   setUpHotkey();
+  setUpLocationPicker();
 }
 
 AutoClicker::~AutoClicker() {
@@ -64,6 +67,7 @@ void AutoClicker::setIsClicking(const bool isClicking) {
   m_isClicking = isClicking;
   m_ui->startBtn->setDisabled(m_isClicking);
   m_ui->stopBtn->setDisabled(!m_isClicking);
+  m_ui->pickLocationBtn->setDisabled(m_isClicking);
 }
 
 void AutoClicker::startClicking() {
@@ -85,6 +89,17 @@ void AutoClicker::startClicking() {
     settings.repeatCount = m_ui->repeatTimes->value();
   }
 
+  if (m_ui->pickLocationRadio->isChecked()) {
+    bool hasX{};
+    bool hasY{};
+    const QPoint position{m_ui->xCursorPos->text().toInt(&hasX), m_ui->yCursorPos->text().toInt(&hasY)};
+    if (!hasX || !hasY) {
+      statusBar()->showMessage(tr("Enter or pick both X and Y first"), kStatusMessageMs);
+      return;
+    }
+    settings.position = position;
+  }
+
   setIsClicking(true);
   emit startClickingThread(settings);
 }
@@ -95,6 +110,10 @@ void AutoClicker::stopClicking() {
 }
 
 void AutoClicker::toggleClicking() {
+  // Don't start clicking on the picker's overlay
+  if (m_locationPicker->isActive()) {
+    return;
+  }
   if (m_isClicking) {
     stopClicking();
   } else {
@@ -108,4 +127,30 @@ void AutoClicker::setUpHotkey() {
   if (!hotkey->registerKey(kToggleKey)) {
     statusBar()->showMessage(tr("Couldn't register the %1 hotkey").arg(QKeySequence(kToggleKey).toString()));
   }
+}
+
+void AutoClicker::setUpLocationPicker() {
+  // Negative values are valid for monitors left of or above the primary one
+  auto* coordinateValidator = new QIntValidator(this);
+  m_ui->xCursorPos->setValidator(coordinateValidator);
+  m_ui->yCursorPos->setValidator(coordinateValidator);
+
+  m_locationPicker = new LocationPicker(this);
+
+  const auto restoreWindow = [this]() -> void {
+    show();
+    activateWindow();
+  };
+
+  connect(m_ui->pickLocationBtn, &QPushButton::clicked, this, [this]() -> void {
+    hide();
+    m_locationPicker->start();
+  });
+  connect(m_locationPicker, &LocationPicker::picked, this, [this, restoreWindow](const QPoint& position) -> void {
+    m_ui->xCursorPos->setText(QString::number(position.x()));
+    m_ui->yCursorPos->setText(QString::number(position.y()));
+    m_ui->pickLocationRadio->setChecked(true);
+    restoreWindow();
+  });
+  connect(m_locationPicker, &LocationPicker::cancelled, this, restoreWindow);
 }

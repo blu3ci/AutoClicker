@@ -369,7 +369,7 @@
         </widget>
        </item>
        <item>
-        <widget class="QPushButton" name="pushButton">
+        <widget class="QPushButton" name="pickLocationBtn">
          <property name="minimumSize">
           <size>
            <width>95</width>
@@ -389,7 +389,7 @@
         </widget>
        </item>
        <item>
-        <widget class="QLineEdit" name="yCursorPos">
+        <widget class="QLineEdit" name="xCursorPos">
          <property name="maximumSize">
           <size>
            <width>50</width>
@@ -409,7 +409,7 @@
         </widget>
        </item>
        <item>
-        <widget class="QLineEdit" name="xCursorPos">
+        <widget class="QLineEdit" name="yCursorPos">
          <property name="maximumSize">
           <size>
            <width>50</width>

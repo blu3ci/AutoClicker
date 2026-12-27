@@ -17,6 +17,7 @@ class AutoClicker;
 QT_END_NAMESPACE
 
 class GlobalHotkey;
+class LocationPicker;
 
 class AutoClicker : public QMainWindow {
   Q_OBJECT
@@ -38,9 +39,11 @@ class AutoClicker : public QMainWindow {
 
  private:
   void setUpHotkey();
+  void setUpLocationPicker();
 
   Ui::AutoClicker* m_ui;
   QThread m_clickerThread;
+  LocationPicker* m_locationPicker{};
   // TODO: positive int validator
   bool m_isClicking{};
 };

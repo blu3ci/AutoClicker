@@ -1,8 +1,8 @@
 if (WIN32)
     set(APP_RESOURCE "${CMAKE_CURRENT_SOURCE_DIR}/autoclicker.rc")
-    set(HOTKEY_BACKEND globalhotkey_win.cpp)
+    set(PLATFORM_SOURCES globalhotkey_win.cpp nativecursor_win.cpp)
 else ()
-    set(HOTKEY_BACKEND globalhotkey_unsupported.cpp)
+    set(PLATFORM_SOURCES globalhotkey_unsupported.cpp nativecursor_unsupported.cpp)
 endif ()
 
 qt_add_executable(AutoClicker
@@ -15,7 +15,10 @@ qt_add_executable(AutoClicker
         clickworker.h
         clicksettings.h
         globalhotkey.h
-        ${HOTKEY_BACKEND}
+        locationpicker.cpp
+        locationpicker.h
+        nativecursor.h
+        ${PLATFORM_SOURCES}
         ${APP_RESOURCE}
 )
 
