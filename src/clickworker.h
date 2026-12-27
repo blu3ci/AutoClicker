@@ -4,13 +4,15 @@
 #include <QObject>
 #include <QTimer>
 
+#include "clicksettings.h"
+
 class ClickWorker : public QObject {
   Q_OBJECT
  public:
   explicit ClickWorker(QObject* parent = nullptr);
 
  public slots:
-  void startClicking(int intervalMs);
+  void startClicking(const ClickSettings& settings);
   void stopClicking();
 
  signals:
@@ -21,6 +23,7 @@ class ClickWorker : public QObject {
 
  private:
   QTimer* m_timer{};
+  ClickSettings m_settings;
 };
 
 #endif  // AUTOCLICKER_CLICKWORKER_H

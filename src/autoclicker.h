@@ -8,6 +8,8 @@
 #include <QMainWindow>
 #include <QThread>
 
+#include "clicksettings.h"
+
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class AutoClicker;
@@ -26,7 +28,7 @@ class AutoClicker : public QMainWindow {
   void setIsClicking(bool isClicking);
 
  signals:
-  void startClickingThread(int intervalMs);
+  void startClickingThread(const ClickSettings& settings);
   void stopClickingThread();
 
  private slots:

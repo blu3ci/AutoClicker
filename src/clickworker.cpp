@@ -8,13 +8,14 @@
 
 ClickWorker::ClickWorker(QObject* parent) : QObject(parent) {}
 
-void ClickWorker::startClicking(int intervalMs) {
+void ClickWorker::startClicking(const ClickSettings& settings) {
+  m_settings = settings;
   if (!m_timer) {
     m_timer = new QTimer(this);
     m_timer->setTimerType(Qt::PreciseTimer);
     connect(m_timer, &QTimer::timeout, this, &ClickWorker::performClick);
   }
-  m_timer->start(intervalMs);
+  m_timer->start(m_settings.intervalMs);
   emit statusChanged(true);
 }
 
@@ -27,14 +28,19 @@ void ClickWorker::stopClicking() {
 
 void ClickWorker::performClick() {
 #ifdef Q_OS_WIN
-  INPUT inputs[2] = {};
+  const bool isLeft = m_settings.button == MouseButton::Left;
 
-  inputs[0].type = INPUT_MOUSE;
-  inputs[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
+  INPUT down{};
+  down.type = INPUT_MOUSE;
+  down.mi.dwFlags = isLeft ? MOUSEEVENTF_LEFTDOWN : MOUSEEVENTF_RIGHTDOWN;
 
-  inputs[1].type = INPUT_MOUSE;
-  inputs[1].mi.dwFlags = MOUSEEVENTF_LEFTUP;
+  INPUT up{};
+  up.type = INPUT_MOUSE;
+  up.mi.dwFlags = isLeft ? MOUSEEVENTF_LEFTUP : MOUSEEVENTF_RIGHTUP;
 
-  SendInput(2, inputs, sizeof(INPUT));
+  // A double click is two down/up pairs sent together
+  INPUT inputs[] = {down, up, down, up};
+  const UINT count = m_settings.type == ClickType::Double ? 4 : 2;
+  SendInput(count, inputs, sizeof(INPUT));
 #endif
 }

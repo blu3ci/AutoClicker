@@ -13,6 +13,7 @@ qt_add_executable(AutoClicker
         autoclicker.ui
         clickworker.cpp
         clickworker.h
+        clicksettings.h
         globalhotkey.h
         ${HOTKEY_BACKEND}
         ${APP_RESOURCE}

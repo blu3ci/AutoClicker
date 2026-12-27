@@ -71,8 +71,14 @@ void AutoClicker::startClicking() {
     return;  // nothing to do for a zero interval
   }
 
+  ClickSettings settings;
+  settings.intervalMs = static_cast<int>(std::min<qint64>(intervalMs, std::numeric_limits<int>::max()));
+  // Combo box items are ordered Left/Right and Single/Double
+  settings.button = m_ui->mouseBtn->currentIndex() == 1 ? MouseButton::Right : MouseButton::Left;
+  settings.type = m_ui->clickType->currentIndex() == 1 ? ClickType::Double : ClickType::Single;
+
   setIsClicking(true);
-  emit startClickingThread(static_cast<int>(std::min<qint64>(intervalMs, std::numeric_limits<int>::max())));
+  emit startClickingThread(settings);
 }
 
 void AutoClicker::stopClicking() {
