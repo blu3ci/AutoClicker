@@ -40,6 +40,7 @@ class AutoClicker : public QMainWindow {
   void stopClicking();
   void toggleClicking();
   void changeHotkey();
+  void showHelp();
 
  private:
   void setUpHotkey();

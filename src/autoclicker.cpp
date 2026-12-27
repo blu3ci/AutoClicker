@@ -2,6 +2,7 @@
 
 #include <QCloseEvent>
 #include <QIntValidator>
+#include <QMessageBox>
 #include <QRegularExpressionValidator>
 #include <QStatusBar>
 #include <algorithm>
@@ -53,6 +54,7 @@ AutoClicker::AutoClicker(QWidget* parent)
   connect(m_ui->repeatBtn, &QRadioButton::toggled, m_ui->repeatTimes, &QWidget::setEnabled);
 
   setIsClicking(false);
+  connect(m_ui->helpBtn, &QPushButton::clicked, this, &AutoClicker::showHelp);
   connect(m_ui->startBtn, &QPushButton::clicked, this, &AutoClicker::startClicking);
   connect(m_ui->stopBtn, &QPushButton::clicked, this, &AutoClicker::stopClicking);
   loadAppState();  // before setUpHotkey() so the saved key is registered
@@ -124,6 +126,30 @@ void AutoClicker::toggleClicking() {
   } else {
     startClicking();
   }
+}
+
+void AutoClicker::showHelp() {
+  const QString hotkey = QKeySequence(m_hotkeyBinding.key).toString(QKeySequence::NativeText).toHtmlEscaped();
+
+  // Name, version and creator come from the CMake definitions set in main()
+  const QString header = tr("<h3>%1</h3><p>Version %2<br>Created by %3</p>")
+                             .arg(QCoreApplication::applicationName(), QCoreApplication::applicationVersion(),
+                                  QCoreApplication::organizationName());
+  const QString options =
+      tr("<ul>"
+         "<li><b>Click interval:</b> the time between clicks. It must be more than zero.</li>"
+         "<li><b>Mouse button:</b> click with the left or right button.</li>"
+         "<li><b>Click type:</b> single or double clicks.</li>"
+         "<li><b>Click repeat:</b> stop after a number of clicks (a double click counts once), "
+         "or repeat until stopped.</li>"
+         "<li><b>Cursor position:</b> click wherever the cursor is, or at a fixed X and Y.</li>"
+         "<li><b>Pick location:</b> choose X and Y by clicking on the screen. Esc cancels.</li>"
+         "<li><b>Start / Stop (%1):</b> the hotkey also works while this window isn't focused.</li>"
+         "<li><b>Hotkey setting:</b> press a new key to use as the hotkey. Esc cancels.</li>"
+         "</ul><p>Your settings are saved when you close the window.</p>")
+          .arg(hotkey);
+
+  QMessageBox::about(this, tr("Help"), header + options);
 }
 
 void AutoClicker::setUpHotkey() {
