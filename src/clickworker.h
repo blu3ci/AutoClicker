@@ -24,6 +24,7 @@ class ClickWorker : public QObject {
  private:
   QTimer* m_timer{};
   ClickSettings m_settings;
+  int m_clicksDone{};
 };
 
 #endif  // AUTOCLICKER_CLICKWORKER_H

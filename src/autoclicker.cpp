@@ -44,6 +44,10 @@ AutoClicker::AutoClicker(QWidget* parent)
   m_ui->secsEdit->setValidator(minsSecsValidator);
   m_ui->msEdit->setValidator(msValidator);
 
+  // The repeat count only applies to the "Repeat" option
+  m_ui->repeatTimes->setEnabled(m_ui->repeatBtn->isChecked());
+  connect(m_ui->repeatBtn, &QRadioButton::toggled, m_ui->repeatTimes, &QWidget::setEnabled);
+
   setIsClicking(false);
   connect(m_ui->startBtn, &QPushButton::clicked, this, &AutoClicker::startClicking);
   connect(m_ui->stopBtn, &QPushButton::clicked, this, &AutoClicker::stopClicking);
@@ -76,6 +80,10 @@ void AutoClicker::startClicking() {
   // Combo box items are ordered Left/Right and Single/Double
   settings.button = m_ui->mouseBtn->currentIndex() == 1 ? MouseButton::Right : MouseButton::Left;
   settings.type = m_ui->clickType->currentIndex() == 1 ? ClickType::Double : ClickType::Single;
+
+  if (m_ui->repeatBtn->isChecked()) {
+    settings.repeatCount = m_ui->repeatTimes->value();
+  }
 
   setIsClicking(true);
   emit startClickingThread(settings);

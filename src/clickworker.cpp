@@ -10,6 +10,7 @@ ClickWorker::ClickWorker(QObject* parent) : QObject(parent) {}
 
 void ClickWorker::startClicking(const ClickSettings& settings) {
   m_settings = settings;
+  m_clicksDone = 0;
   if (!m_timer) {
     m_timer = new QTimer(this);
     m_timer->setTimerType(Qt::PreciseTimer);
@@ -43,4 +44,8 @@ void ClickWorker::performClick() {
   const UINT count = m_settings.type == ClickType::Double ? 4 : 2;
   SendInput(count, inputs, sizeof(INPUT));
 #endif
+
+  if (m_settings.repeatCount && ++m_clicksDone >= *m_settings.repeatCount) {
+    stopClicking();
+  }
 }
