@@ -20,6 +20,8 @@ qt_add_executable(AutoClicker
         locationpicker.cpp
         locationpicker.h
         nativecursor.h
+        settingsstore.cpp
+        settingsstore.h
         ${PLATFORM_SOURCES}
         ${APP_RESOURCE}
 )

@@ -1,5 +1,6 @@
 #include "autoclicker.h"
 
+#include <QCloseEvent>
 #include <QIntValidator>
 #include <QRegularExpressionValidator>
 #include <QStatusBar>
@@ -10,6 +11,7 @@
 #include "clickworker.h"
 #include "hotkeycapturedialog.h"
 #include "locationpicker.h"
+#include "settingsstore.h"
 #include "ui_AutoClicker.h"
 
 namespace {
@@ -17,6 +19,7 @@ constexpr qint64 kMsPerSecond{1000};
 constexpr qint64 kMsPerMinute{60 * kMsPerSecond};
 constexpr qint64 kMsPerHour{60 * kMsPerMinute};
 constexpr int kMinClickTime{0};
+constexpr int kMaxMinsSecs{59};
 constexpr int kMaxMilliseconds{999};
 constexpr int kStatusMessageMs{5000};
 // Largest hour count that still fits in the int millisecond interval
@@ -52,6 +55,7 @@ AutoClicker::AutoClicker(QWidget* parent)
   setIsClicking(false);
   connect(m_ui->startBtn, &QPushButton::clicked, this, &AutoClicker::startClicking);
   connect(m_ui->stopBtn, &QPushButton::clicked, this, &AutoClicker::stopClicking);
+  loadAppState();  // before setUpHotkey() so the saved key is registered
   setUpHotkey();
   setUpLocationPicker();
 }
@@ -139,6 +143,7 @@ void AutoClicker::changeHotkey() {
   if (accepted && applyHotkey(*dialog.binding())) {
     m_hotkeyBinding = *dialog.binding();
     showHotkeyOnButtons();
+    saveAppState();  // now, in case the app never closes cleanly
     return;
   }
 
@@ -186,4 +191,54 @@ void AutoClicker::setUpLocationPicker() {
     restoreWindow();
   });
   connect(m_locationPicker, &LocationPicker::cancelled, this, restoreWindow);
+}
+
+void AutoClicker::closeEvent(QCloseEvent* event) {
+  saveAppState();
+  QMainWindow::closeEvent(event);
+}
+
+void AutoClicker::loadAppState() {
+  const AppState state = SettingsStore::load();
+
+  // setText() bypasses the validators, so clamp to the same ranges here
+  m_ui->hoursEdit->setText(QString::number(std::clamp(state.hours, kMinClickTime, kMaxHours)));
+  m_ui->minsEdit->setText(QString::number(std::clamp(state.mins, kMinClickTime, kMaxMinsSecs)));
+  m_ui->secsEdit->setText(QString::number(std::clamp(state.secs, kMinClickTime, kMaxMinsSecs)));
+  m_ui->msEdit->setText(QString::number(std::clamp(state.ms, kMinClickTime, kMaxMilliseconds)));
+
+  m_ui->mouseBtn->setCurrentIndex(state.button == MouseButton::Right ? 1 : 0);
+  m_ui->clickType->setCurrentIndex(state.type == ClickType::Double ? 1 : 0);
+
+  (state.repeatForever ? m_ui->repeatIndefBtn : m_ui->repeatBtn)->setChecked(true);
+  m_ui->repeatTimes->setValue(state.repeatCount);  // the spin box clamps this
+
+  (state.usePickedPosition ? m_ui->pickLocationRadio : m_ui->currLocationRadio)->setChecked(true);
+  // Leave a field empty rather than show something that isn't a number
+  const auto coordinate = [](const QString& text) -> QString {
+    bool isNumber{};
+    const int value = text.toInt(&isNumber);
+    return isNumber ? QString::number(value) : QString{};
+  };
+  m_ui->xCursorPos->setText(coordinate(state.x));
+  m_ui->yCursorPos->setText(coordinate(state.y));
+
+  m_hotkeyBinding = state.hotkey;
+}
+
+void AutoClicker::saveAppState() const {
+  AppState state;
+  state.hours = m_ui->hoursEdit->text().toInt();
+  state.mins = m_ui->minsEdit->text().toInt();
+  state.secs = m_ui->secsEdit->text().toInt();
+  state.ms = m_ui->msEdit->text().toInt();
+  state.button = m_ui->mouseBtn->currentIndex() == 1 ? MouseButton::Right : MouseButton::Left;
+  state.type = m_ui->clickType->currentIndex() == 1 ? ClickType::Double : ClickType::Single;
+  state.repeatForever = m_ui->repeatIndefBtn->isChecked();
+  state.repeatCount = m_ui->repeatTimes->value();
+  state.usePickedPosition = m_ui->pickLocationRadio->isChecked();
+  state.x = m_ui->xCursorPos->text();
+  state.y = m_ui->yCursorPos->text();
+  state.hotkey = m_hotkeyBinding;
+  SettingsStore::save(state);
 }

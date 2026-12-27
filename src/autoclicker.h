@@ -28,6 +28,9 @@ class AutoClicker : public QMainWindow {
 
   void setIsClicking(bool isClicking);
 
+ protected:
+  void closeEvent(QCloseEvent* event) override;
+
  signals:
   void startClickingThread(const ClickSettings& settings);
   void stopClickingThread();
@@ -44,6 +47,8 @@ class AutoClicker : public QMainWindow {
   bool applyHotkey(const HotkeyBinding& binding);
   void showHotkeyOnButtons();
   void setUpLocationPicker();
+  void loadAppState();
+  void saveAppState() const;
 
   Ui::AutoClicker* m_ui;
   QThread m_clickerThread;
