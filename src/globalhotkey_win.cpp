@@ -8,8 +8,12 @@
 
 namespace {
 
-// Only function keys are mapped for now
-std::optional<UINT> toVirtualKey(const Qt::Key key) {
+// Without a native code, only function keys are mapped
+std::optional<UINT> toVirtualKey(const HotkeyBinding& binding) {
+  if (binding.nativeVirtualKey != 0) {
+    return binding.nativeVirtualKey;
+  }
+  const Qt::Key key = binding.key;
   if (key >= Qt::Key_F1 && key <= Qt::Key_F24) {
     return static_cast<UINT>(VK_F1 + (key - Qt::Key_F1));
   }
@@ -27,9 +31,9 @@ class WinGlobalHotkey final : public GlobalHotkey, public QAbstractNativeEventFi
 
   Q_DISABLE_COPY_MOVE(WinGlobalHotkey)
 
-  bool registerKey(const Qt::Key key) override {
+  bool registerKey(const HotkeyBinding& binding) override {
     release();
-    const auto virtualKey = toVirtualKey(key);
+    const auto virtualKey = toVirtualKey(binding);
     if (!virtualKey) {
       return false;
     }

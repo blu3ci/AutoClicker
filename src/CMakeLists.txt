@@ -15,6 +15,8 @@ qt_add_executable(AutoClicker
         clickworker.h
         clicksettings.h
         globalhotkey.h
+        hotkeycapturedialog.cpp
+        hotkeycapturedialog.h
         locationpicker.cpp
         locationpicker.h
         nativecursor.h

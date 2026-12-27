@@ -9,6 +9,7 @@
 #include <QThread>
 
 #include "clicksettings.h"
+#include "globalhotkey.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -16,7 +17,6 @@ class AutoClicker;
 }
 QT_END_NAMESPACE
 
-class GlobalHotkey;
 class LocationPicker;
 
 class AutoClicker : public QMainWindow {
@@ -36,14 +36,20 @@ class AutoClicker : public QMainWindow {
   void startClicking();
   void stopClicking();
   void toggleClicking();
+  void changeHotkey();
 
  private:
   void setUpHotkey();
+  // Makes binding the active hotkey, or reports why it could not
+  bool applyHotkey(const HotkeyBinding& binding);
+  void showHotkeyOnButtons();
   void setUpLocationPicker();
 
   Ui::AutoClicker* m_ui;
   QThread m_clickerThread;
   LocationPicker* m_locationPicker{};
+  GlobalHotkey* m_hotkey{};
+  HotkeyBinding m_hotkeyBinding{Qt::Key_F6};
   // TODO: positive int validator
   bool m_isClicking{};
 };

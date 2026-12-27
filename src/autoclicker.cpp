@@ -8,12 +8,11 @@
 #include <limits>
 
 #include "clickworker.h"
-#include "globalhotkey.h"
+#include "hotkeycapturedialog.h"
 #include "locationpicker.h"
 #include "ui_AutoClicker.h"
 
 namespace {
-constexpr Qt::Key kToggleKey{Qt::Key_F6};
 constexpr qint64 kMsPerSecond{1000};
 constexpr qint64 kMsPerMinute{60 * kMsPerSecond};
 constexpr qint64 kMsPerHour{60 * kMsPerMinute};
@@ -68,6 +67,8 @@ void AutoClicker::setIsClicking(const bool isClicking) {
   m_ui->startBtn->setDisabled(m_isClicking);
   m_ui->stopBtn->setDisabled(!m_isClicking);
   m_ui->pickLocationBtn->setDisabled(m_isClicking);
+  // Rebinding releases the hotkey, so it must not happen while clicking
+  m_ui->hotkeysBtn->setDisabled(m_isClicking);
 }
 
 void AutoClicker::startClicking() {
@@ -122,11 +123,43 @@ void AutoClicker::toggleClicking() {
 }
 
 void AutoClicker::setUpHotkey() {
-  auto* hotkey = GlobalHotkey::create(this);
-  connect(hotkey, &GlobalHotkey::activated, this, &AutoClicker::toggleClicking);
-  if (!hotkey->registerKey(kToggleKey)) {
-    statusBar()->showMessage(tr("Couldn't register the %1 hotkey").arg(QKeySequence(kToggleKey).toString()));
+  m_hotkey = GlobalHotkey::create(this);
+  connect(m_hotkey, &GlobalHotkey::activated, this, &AutoClicker::toggleClicking);
+  connect(m_ui->hotkeysBtn, &QPushButton::clicked, this, &AutoClicker::changeHotkey);
+  applyHotkey(m_hotkeyBinding);
+  showHotkeyOnButtons();
+}
+
+void AutoClicker::changeHotkey() {
+  // Release the current key so that pressing it reaches the dialog
+  m_hotkey->unregisterKey();
+
+  HotkeyCaptureDialog dialog(this);
+  const bool accepted = dialog.exec() == QDialog::Accepted && dialog.binding();
+  if (accepted && applyHotkey(*dialog.binding())) {
+    m_hotkeyBinding = *dialog.binding();
+    showHotkeyOnButtons();
+    return;
   }
+
+  // Cancelled or unavailable, so go back to the previous key
+  applyHotkey(m_hotkeyBinding);
+}
+
+bool AutoClicker::applyHotkey(const HotkeyBinding& binding) {
+  if (m_hotkey->registerKey(binding)) {
+    return true;
+  }
+  const QString name = QKeySequence(binding.key).toString(QKeySequence::NativeText);
+  statusBar()->showMessage(tr("Couldn't register the %1 hotkey").arg(name), kStatusMessageMs);
+  return false;
+}
+
+void AutoClicker::showHotkeyOnButtons() {
+  QString name = QKeySequence(m_hotkeyBinding.key).toString(QKeySequence::NativeText);
+  name.replace("&", "&&");  // a lone & would be read as a button mnemonic
+  m_ui->startBtn->setText(tr("Start (%1)").arg(name));
+  m_ui->stopBtn->setText(tr("Stop (%1)").arg(name));
 }
 
 void AutoClicker::setUpLocationPicker() {

@@ -7,7 +7,7 @@ class UnsupportedGlobalHotkey final : public GlobalHotkey {
  public:
   explicit UnsupportedGlobalHotkey(QObject* parent) : GlobalHotkey(parent) {}
 
-  bool registerKey(Qt::Key /*key*/) override { return false; }
+  bool registerKey(const HotkeyBinding& /*binding*/) override { return false; }
   void unregisterKey() override {}
 };
 
